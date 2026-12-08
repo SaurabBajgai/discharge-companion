@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:engine": "node --experimental-strip-types scripts/smoke-engine.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1187.0",
