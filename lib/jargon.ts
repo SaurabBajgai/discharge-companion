@@ -142,7 +142,7 @@ export function translate(text: string): { text: string; hits: Hit[] } {
   // One Latin leftover that reads badly in plain English.
   out = out.replace(/\bvs\.?\s/gi, "or ");
   // Double spaces left by the splits.
-  out = out.replace(/ {2,}/g, " ").replace(/\.(\S)/g, ". $1");
+  out = out.replace(/ {2,}/g, " ");
   return { text: out, hits: hits.sort((a, b) => b.count - a.count) };
 }
 
