@@ -22,19 +22,22 @@ State, next steps, and hard rules for any harness picking this up. Full decision
 in `GRILL.md`; deploy steps in `DEPLOY.md`; article in `ARTICLE_DRAFT.md`; video plan
 in `VIDEO_SCRIPT.md`.
 
-**What it is:** paste a hospital discharge letter, get a plain-English first pass, a
-live readability meter (Flesch engine, `lib/readability.ts`), a jargon translation
-(`lib/jargon.ts`, auditable table), a 48-hour checklist and follow-up questions, all
-client-side. Bedrock rewrite exists behind `NEXT_PUBLIC_BEDROCK_ENABLED` (see
-`app/api/rewrite/route.ts`; flag-off default until organisers clear billing).
+**What it is:** paste a hospital discharge letter. The Highlighter marks each jargon
+term (tap for its meaning) and a Plain words view shows the replacements. A UK/US switch
+picks the word list, emergency number and reading scale (`lib/locale.ts`). Also a
+reading meter (`lib/readability.ts`), an open word table (`lib/jargon.ts`), a 48-hour
+checklist and follow-up questions (`lib/checklist.ts`). All of it runs in the browser.
+The Bedrock rewrite sits behind `NEXT_PUBLIC_BEDROCK_ENABLED` (see
+`app/api/rewrite/route.ts`); it stays off until the organisers clear billing.
 
 **Live:** https://discharge-companion.amplify.app (Amplify Hosting, auto-builds on
 push to `main`). Verify after every push:
 `curl -s -X POST <url>/api/rewrite -d '{}'` must return 424 JSON while the flag is off.
 
-**Commands:** `npm run dev` (localhost:3000), `npm run build` must pass before any
-push, engine smoke test:
-`node --experimental-strip-types` on a script importing `lib/readability.ts`.
+**Commands:** `npm run dev` (localhost:3000, try `/?sample=uk` or `/?sample=us`),
+`npm run test:engine` (safety checks: numbers never change, UK/US rules stay apart, no
+dashes in page text; it also prints the numbers used in README, article and video),
+`npm run lint`, `npm run build`. All four must pass before any push.
 
 **Hard rules (do not break):**
 1. No storage, no upload of pasted letters. Privacy is the design.
@@ -43,6 +46,10 @@ push, engine smoke test:
 4. Hackathon requirements: repo public + MIT; article ≥500 words with cost-to-run;
    demo video <3 min with the spoken competition mention; category tag #social-good;
    Agent Toolkit Amplify skill proof attached at publish.
+5. Never change a number in the letter. Every doc number must come from
+   `npm run test:engine` output.
+6. Text is Simple English with no dashes as punctuation (outside the Next-managed
+   blocks above).
 
 **Environment quirks:** Next 16 Cache Components rejects `export const runtime` in
 route handlers. Next-managed blocks above this section are re-added by `next dev`;

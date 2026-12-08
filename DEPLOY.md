@@ -1,40 +1,59 @@
-# Deploy to AWS Amplify Hosting (free tier) — console route
+# Deploy to AWS Amplify Hosting (free tier)
 
-This app needs no cloud resources for the core loop: everything ships as one Next.js
-app on Amplify Hosting's free tier. No AWS CLI or local credentials required.
+The core app needs no other cloud resources. It is one Next.js app on Amplify Hosting.
+You do not need the AWS CLI or local credentials.
 
-## Steps (console, ~15 minutes with the AWS account login)
+## Steps in the AWS console (about 15 minutes)
 
-1. Sign in to the **AWS Console** → search "Amplify" → **AWS Amplify Hosting**.
-2. **Deploy / Host web app** → choose **GitHub** → authorize the AWS Amplify app in
-   GitHub (one OAuth screen) → pick repo `SaurabBajgai/discharge-companion`, branch `main`.
-3. App build settings: the committed `amplify.yml` is picked up automatically.
-   IAM role: create new (console offers a one-click service role).
-4. **Save and deploy** → wait for Provision/Build/Deploy to finish → copy the
-   `https://main.<id>.amplifyapp.com` URL.
-5. Fill that URL into the Builder Center project draft, field
-   "Endpoint or live demo" (draft autosaves).
-6. **AWS Agent Toolkit (mandatory proof):** install the AWS Agent Toolkit and run its
-   Amplify skill on this repo; screenshot the skill running + keep the generated
-   artifacts/branch for the submission's proof attachment.
+1. Sign in to the **AWS Console**. Search for "Amplify". Open **AWS Amplify Hosting**.
+2. Choose **Deploy / Host web app**, then **GitHub**. Let AWS Amplify use your GitHub
+   account. Pick the repo `SaurabBajgai/discharge-companion` and the branch `main`.
+3. Amplify reads the build settings from `amplify.yml` in the repo. For the IAM role,
+   let the console make a new service role.
+4. Choose **Save and deploy**. Wait for Provision, Build and Deploy to finish. Copy the
+   `https://main.<id>.amplifyapp.com` address.
+5. Put that address in the Builder Center project draft, in the field "Endpoint or live
+   demo". The draft saves itself.
+6. **AWS Agent Toolkit (required proof):** install the AWS Agent Toolkit. Use its
+   Amplify skill on this repo. The rules say the skill must be "installed and used to
+   build your app", so use it for real build steps. Take screenshots while it runs.
+   Keep the files or branch it makes.
 
-## If the Next 16 build fails on Amplify compute
+## Check after each push
 
-Amplify's SSR compute sometimes lags the newest Next major. This app is fully
-static, so the one-line fallback:
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://discharge-companion.amplify.app
+curl -s -X POST https://discharge-companion.amplify.app/api/rewrite -d '{}'
+```
+
+The first command must print `200`. While the AI rewrite is off, the second must give
+`424` with JSON. When the AI rewrite is on, it must give `400` (the letter is empty).
+
+## If the Next 16 build fails on Amplify
+
+Amplify compute can be slower to support a new Next.js version. The core page is static,
+so you can export it as static files. In `next.config.ts`, add:
 
 ```ts
-// next.config.ts → add:
 output: "export",
 ```
 
-Then change `amplify.yml` artifacts to `baseDirectory: out` and redeploy. Costs nothing,
-keeps the URL identical. Switch back if/when the Bedrock route (needs SSR) is added.
+Then set `baseDirectory: out` in `amplify.yml` and deploy again. A static export removes
+the AI route, because that route needs a server.
 
-## Bedrock (AI plain-English rewrite) — open cost item
+## Turn on the AI rewrite (Amazon Bedrock)
 
-Organizers have not yet answered whether separately-billed services (Bedrock) are
-allowed (discussion thread unanswered as of Dec 8). The app is built so Bedrock is an
-enhancement behind an interface — the deterministic jargon pass is the shipped demo. If
-Bedrock is cleared, the rewrite route lands behind an env flag; if not, the demo and
-article stand alone.
+Do this only after the organisers say that Bedrock is allowed in a free-tier entry.
+Bedrock is billed separately from Amplify.
+
+1. In the Bedrock console, in your chosen Region, make sure your account can use the
+   model (default `amazon.nova-micro-v1:0`).
+2. Give the Amplify compute role permission `bedrock:InvokeModel` on that model.
+3. In Amplify, under **Environment variables**, add `NEXT_PUBLIC_BEDROCK_ENABLED=1`. If
+   you use a different model or Region, also add `BEDROCK_MODEL_ID` and
+   `BEDROCK_REGION`.
+4. Deploy again. The variable starts with `NEXT_PUBLIC_`, so it is read at build time.
+5. Open the live app, load a sample letter, and press **Rewrite with AI**. Check that
+   no warning about missing numbers shows.
+
+The route logs only the error type. It never logs the letter.

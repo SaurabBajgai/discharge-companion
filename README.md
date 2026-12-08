@@ -1,60 +1,99 @@
 # Discharge Companion
 
-**A hospital discharge letter is written for the clinician who wrote it — not for the person
-who will hold the pillbox at 11pm.** Discharge Companion turns the letter into plain English
-for family carers.
+![Discharge Companion: hard words marked in a hospital letter, and the same letter in plain words](docs/cover/cover.png)
 
-Paste the discharge letter and get:
+**When a patient leaves hospital, the family gets a letter written for the next doctor.
+Discharge Companion helps the family read it.**
 
-- **Live readability meter** — Flesch Reading Ease and Flesch–Kincaid grade level,
-  computed before and after the jargon pass. You see the reading level drop, on screen.
-- **Jargon translation** — a rule-based first pass (60+ UK-clinical terms: `PRN → when
-  needed`, `anticoagulant → blood thinner`, `bilateral knees → both knees`), each with a
-  one-line meaning.
-- **48-hour checklist** — what the family actually needs to do first, derived from the
-  letter (follow-up dates, blood thinner safety questions, sugar monitoring questions).
-- **Questions to ask at the follow-up** — including letter-specific ones.
+Paste the hospital discharge letter. The app:
 
-Privacy-first, by design: the readability engine, translation table and checklist builder
-all run **in your browser**. Nothing you paste is uploaded, and nothing identifiable is
-stored. The app never gives medical advice: it explains words and points back to your
-care team.
+- **Marks each hard word** in the letter, like a highlighter pen. Tap a marked word to
+  see what it means. Switch to **Plain words** to read the letter with each hard word
+  changed to an everyday word.
+- **Works for UK and US letters.** One switch changes the word list, the emergency
+  number (999 or 911), the family doctor (GP or primary care doctor) and the reading
+  level scale.
+- **Measures how hard the letter is to read**, before and after the change. It uses the
+  Flesch Reading Ease and Flesch-Kincaid formulas.
+- **Makes a 48-hour checklist** from the letter: the follow-up date, questions about
+  blood thinners, questions about blood sugar.
+- **Writes questions** to take to the follow-up appointment.
 
-## Status
+The letter stays in your browser. The app has no database and no accounts. It does not
+give medical advice. It explains the words, and it sends you back to your care team.
 
-Entry in the AWS Builder Center **"Amplify Your Ideas"** hackathon (Dec 2026 – Jan 2027).
+**Live app:** https://discharge-companion.amplify.app
 
-| Hackathon requirement | Status |
-| --- | --- |
-| Web app on AWS Amplify (free tier) | planned — next step |
-| Built with the AWS Agent Toolkit Amplify skill | planned — proof to be attached |
-| Live public URL | pending |
-| Public repo + README | this repo |
-| Demo video < 3 min | pending |
-| 500+ word article on Builder Center | pending |
-| Category tag | #social-good (health) |
+## What the rules do to the sample letters
 
-## Architecture plan
+Both sample letters are made up. These numbers come from `npm run test:engine`.
 
-- **Frontend + rules engine (shipped):** Next.js 16 / React 19 / Tailwind 4.
-  `lib/readability.ts` — deterministic Flesch engine; `lib/jargon.ts` — auditable
-  translation table; checklist derived from the letter with regexes.
-- **AI rewrite (shipped, flag-off):** `app/api/rewrite/route.ts` — Amazon Bedrock
-  (Nova Micro default) behind `NEXT_PUBLIC_BEDROCK_ENABLED=1`; safety-pinned system
-  prompt (rephrase only, doses exact, never advise). The rule-based pass carries the
-  demo; the AI lands behind an env var when costs/permissions are cleared.
-- **Data:** none required for the core loop. No accounts, no PII storage.
+| Sample | Reading level | Reading ease (higher is easier) | Long medical words | Words marked |
+| --- | --- | --- | --- | --- |
+| UK | US grade 15.3 to 14.1 (reading age 20 to 19) | 21.9 to 35.8 | 28 to 17 | 28 |
+| US | US grade 11 to 10.2 | 38.1 to 48.5 | 21 to 15 | 29 |
 
-## Run it locally
+The rules change words. They do not make sentences shorter, so the grade moves only a
+little. The optional AI rewrite (below) also makes sentences shorter.
+
+## How it works
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Word list | `lib/jargon.ts` | 128 entries. Each entry has the term, the plain word, a short note, and an optional `uk` or `us` tag. One scan of the letter finds every term. |
+| UK and US settings | `lib/locale.ts` | Emergency number, family doctor, reading level words. |
+| Reading meter | `lib/readability.ts` | Flesch Reading Ease and Flesch-Kincaid grade. No dependencies. |
+| Checklist and questions | `lib/checklist.ts` | Simple rules on the letter text. |
+| Sample letters | `lib/samples.ts` | One UK letter and one US letter. Both are made up. |
+| Page | `app/page.tsx`, `app/_components/` | The highlighter, the switches, the checklist. |
+| AI rewrite (optional) | `app/api/rewrite/route.ts` | Amazon Bedrock (Nova Micro). Off by default. |
+
+Safety rules in the code:
+
+- **Numbers never change.** The rules do not touch doses, dates or times. A test checks
+  that every number in each sample letter is still there after the change.
+- **The rules check the AI.** If the AI rewrite loses a number from the letter, the page
+  shows a warning with that number.
+- **No dashes and no advice** in the text the page shows. The test checks for dashes.
+
+## Run it on your computer
+
+You need Node.js 22 or later.
 
 ```bash
 npm install
-npm run dev
+npm run dev          # open http://localhost:3000
 ```
 
-Open http://localhost:3000, paste a letter (use "Load sample (fictional)" — the sample
-is synthetic), watch the reading level drop.
+Try a sample: open http://localhost:3000/?sample=uk or http://localhost:3000/?sample=us
+
+Checks to run before you push:
+
+```bash
+npm run test:engine  # safety rules and the numbers in the table above
+npm run lint
+npm run build
+```
+
+### Turn on the AI rewrite (optional)
+
+The AI rewrite sends the letter to Amazon Bedrock. It is off by default, so the page
+works with no AWS account. To turn it on, set these when you build:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_BEDROCK_ENABLED` | `1` |
+| `BEDROCK_MODEL_ID` | Optional. Default `amazon.nova-micro-v1:0` |
+| `BEDROCK_REGION` | Optional. Default `eu-west-2` |
+
+The server role needs the `bedrock:InvokeModel` permission for that model. See
+`DEPLOY.md`.
+
+## Hackathon
+
+This is an entry in the AWS Builder Center **Amplify Your Ideas** hackathon
+(December 2026 to January 2027), category **#social-good**.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).
