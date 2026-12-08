@@ -1,7 +1,7 @@
 /**
- * Readability engine — Flesch Reading Ease + Flesch–Kincaid Grade Level.
- * Deterministic, dependency-free. Used to show the reading-level drop
- * from a hospital discharge letter to its plain-English rewrite.
+ * Readability engine: Flesch Reading Ease and Flesch-Kincaid Grade Level.
+ * Same input gives the same result. No dependencies. The page uses it to show
+ * how hard the letter is to read before and after the plain-word pass.
  */
 
 export interface ReadabilityStats {
@@ -9,11 +9,10 @@ export interface ReadabilityStats {
   sentences: number;
   syllables: number;
   avgWordsPerSentence: number;
-  fleschEase: number; // 0-100, higher = easier
-  grade: number; // US school grade reading level
-  longSentences: number; // sentences with 25+ words
-  hardWords: number; // words with 3+ syllables
-  band: string; // human label for the grade
+  fleschEase: number; // 0 to 100, higher is easier
+  grade: number; // US school grade
+  longSentences: number; // sentences with 25 or more words
+  hardWords: number; // words with 4 or more syllables
 }
 
 const VOWELS = "aeiouy";
@@ -51,31 +50,9 @@ export function analyze(text: string): ReadabilityStats {
   const avgWordsPerSentence = wordCount / sentenceCount;
   const avgSyllablesPerWord = wordCount ? syllables / wordCount : 0;
 
-  // Flesch Reading Ease
   const fleschEase =
     206.835 - 1.015 * avgWordsPerSentence - 84.6 * avgSyllablesPerWord;
-
-  // Flesch–Kincaid Grade Level
   const grade = 0.39 * avgWordsPerSentence + 11.8 * avgSyllablesPerWord - 15.59;
-
-  const longSentences = sentences.filter(
-    (s) => s.split(" ").length >= 25
-  ).length;
-  const hardWords = words.filter((w) => countSyllables(w) >= 4).length;
-
-  const g = Math.max(0, Math.round(grade * 10) / 10);
-  const band =
-    fleschEase >= 80
-      ? "Very easy (age 10-11)"
-      : fleschEase >= 70
-        ? "Easy (age 12)"
-        : fleschEase >= 60
-          ? "Plain English (age 13-14)"
-          : fleschEase >= 50
-            ? "Fairly hard (GCSE+)"
-            : fleschEase >= 30
-              ? "Hard (university)"
-              : "Very hard (academic paper)";
 
   return {
     words: wordCount,
@@ -83,31 +60,8 @@ export function analyze(text: string): ReadabilityStats {
     syllables,
     avgWordsPerSentence: Math.round(avgWordsPerSentence * 10) / 10,
     fleschEase: Math.round(Math.max(0, Math.min(100, fleschEase)) * 10) / 10,
-    grade: g,
-    longSentences,
-    hardWords,
-    band,
+    grade: Math.max(0, Math.round(grade * 10) / 10),
+    longSentences: sentences.filter((s) => s.split(" ").length >= 25).length,
+    hardWords: words.filter((w) => countSyllables(w) >= 4).length,
   };
 }
-
-/** Words and abbreviations that block a family carer from acting on the letter. */
-export const HARD_WORDS = [
-  // medication & treatment
-  "paracetamol", "ibuprofen", "antibiotic", "metformin", "warfarin", "heparin",
-  "furosemide", "statin", "diuretic", "antihypertensive", "anticoagulant",
-  "corticosteroid", "bronchodilator", "inhaler", "nebuliser", "nebulizer",
-  "analgesia", "analgesic", "prophylaxis", "prophylactic", "thrombosis",
-  // clinical shorthand
-  "prn", "tds", "bd", "od", "qds", "mane", "nocte",
-  // signs & conditions
-  "hypertension", "hypotension", "oedema", "edema", "dyspnoea", "dyspnea",
-  "tachycardia", "bradycardia", "arrhythmia", "ischaemia", "ischemia",
-  "infarction", "anaphylaxis", "hyperglycaemia", "hypoglycaemia",
-  "nephropathy", "nephrology",
-  // anatomy & procedures
-  "bilateral", "unilateral", "gastroscopy", "colonoscopy", "endoscopy",
-  "biopsy", "creatinine", "glycated", "electrolyte", "glucometer",
-  // the letter's own furniture
-  "conservatively", "debridement", "rehabilitation", "physiotherapy",
-  "occupational", "prognosis", "palliative", "contraindicated",
-];
