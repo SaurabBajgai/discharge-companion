@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# fonts copied only to render docs/cover (Geist, OFL licence)
+/docs/cover/*.woff2

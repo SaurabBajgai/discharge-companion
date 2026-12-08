@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Cover image for the Builder Center project page. 1600 x 900.
+  Render: see docs/cover/README.md. Text comes from the made-up UK sample letter
+  and the real output of the rules pass. Colours come from app/globals.css.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Discharge Companion cover</title>
+<style>
+  @font-face { font-family: "Geist"; src: url("Geist.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url("GeistMono.woff2") format("woff2"); font-weight: 100 900; }
+  :root {
+    --paper: #fafaf7; --surface: #ffffff; --ink: #1c211f; --mut: #5b635f; --faint: #666e69;
+    --line: #e3e3dc; --accent: #0f6b5c; --mark: #fbe38e; --mark-plain: #cdebd6;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 900px; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Geist", -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+    display: grid; grid-template-columns: 680px 1fr; gap: 72px; padding: 88px 96px;
+  }
+  .hl {
+    padding: 0 4px; border-radius: 4px;
+    background: linear-gradient(to bottom, transparent 10%, var(--m) 10%, var(--m) 92%, transparent 92%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .y { --m: var(--mark); }
+  .g { --m: var(--mark-plain); }
+  .sel { box-shadow: inset 0 -3px 0 var(--accent); }
+
+  .left { display: flex; flex-direction: column; }
+  .brand { font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; color: var(--accent); letter-spacing: 0.02em; }
+  h1 { margin-top: 36px; font-size: 76px; line-height: 1.08; font-weight: 650; letter-spacing: -0.03em; text-wrap: balance; }
+  .sub { margin-top: 32px; font-size: 27px; line-height: 1.45; color: var(--mut); max-width: 600px; }
+  .switch { margin-top: 40px; display: inline-flex; align-self: flex-start; border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 4px; font-size: 22px; }
+  .switch span { padding: 8px 22px; border-radius: 10px; color: var(--mut); }
+  .switch .on { background: var(--ink); color: var(--paper); font-weight: 600; }
+  .foot { margin-top: auto; font-size: 20px; color: var(--faint); }
+
+  .right { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .label { font-family: "Geist Mono", ui-monospace, monospace; font-size: 17px; color: var(--faint); margin-bottom: 10px; letter-spacing: 0.02em; }
+  .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; font-size: 23px; line-height: 1.75; box-shadow: 0 1px 2px rgba(28,33,31,.04), 0 12px 32px -12px rgba(28,33,31,.12); }
+  .card b { font-weight: 600; }
+  .def { margin-top: 12px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 20px; font-size: 20px; line-height: 1.4; box-shadow: 0 12px 28px -14px rgba(28,33,31,.22); }
+  .def .t { font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; }
+  .def p + p { color: var(--mut); margin-top: 4px; }
+</style>
+</head>
+<body>
+  <section class="left">
+    <div class="brand">DISCHARGE COMPANION</div>
+    <h1>Your hospital letter, in <span class="hl g">plain words</span></h1>
+    <p class="sub">Every hard word marked and explained, for the family who takes the patient home. The letter stays in your browser.</p>
+    <div class="switch"><span class="on">UK</span><span>US</span></div>
+    <p class="foot">Built on AWS Amplify &nbsp;·&nbsp; #social-good &nbsp;·&nbsp; Not medical advice</p>
+  </section>
+
+  <section class="right">
+    <div>
+      <div class="label">HOSPITAL WORDS</div>
+      <div class="card">
+        <b>Plan:</b> Community <span class="hl y">phlebotomy</span> for <span class="hl y">FBC</span> and <span class="hl y">INR</span> monitoring. <span class="hl y">Stepped down</span> to oral co-amoxiclav 625mg <span class="hl y sel">TDS</span>. <span class="hl y">Furosemide</span> 40mg <span class="hl y">mane</span>.
+      </div>
+      <div class="def">
+        <p><span class="t">tds</span> means <b>three times a day</b>. With about the same time between each dose.</p>
+      </div>
+    </div>
+    <div>
+      <div class="label">PLAIN WORDS</div>
+      <div class="card">
+        <b>Plan:</b> Community <span class="hl g">blood tests</span> for <span class="hl g">a blood count</span> and <span class="hl g">the warfarin blood test</span> monitoring. <span class="hl g">Switched</span> to oral co-amoxiclav 625mg <span class="hl g">three times a day</span>. <span class="hl g">Furosemide (a water tablet)</span> 40mg <span class="hl g">in the morning</span>.
+      </div>
+    </div>
+  </section>
+</body>
+</html>
