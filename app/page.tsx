@@ -88,6 +88,30 @@ function buildChecklist(letter: string): string[] {
 export default function Home() {
   const [letter, setLetter] = useState("");
   const [done, setDone] = useState<Record<number, boolean>>({});
+  const [ai, setAi] = useState<
+    { state: "idle" | "loading" | "done" | "error"; text?: string; error?: string }
+  >({ state: "idle" });
+
+  const AI_ENABLED = process.env.NEXT_PUBLIC_BEDROCK_ENABLED === "1";
+
+  async function callAI() {
+    setAi({ state: "loading" });
+    try {
+      const res = await fetch("/api/rewrite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ letter }),
+      });
+      const data = await res.json();
+      if (res.ok && data.rewrite) {
+        setAi({ state: "done", text: data.rewrite });
+      } else {
+        setAi({ state: "error", error: data.reason || data.error || "unavailable" });
+      }
+    } catch {
+      setAi({ state: "error", error: "network error" });
+    }
+  }
 
   const before = useMemo(() => analyze(letter), [letter]);
   const { text: rewritten, hits } = useMemo(() => translate(letter), [letter]);
@@ -270,11 +294,49 @@ export default function Home() {
               {rewritten}
             </div>
             <p className="mt-2 text-xs text-slate-500">
-              Rule-based pass, done in your browser. The AI rewrite
-              (full-sentence plain English) is the next step and runs
-              server-side — its reading level is measured with the same meter
-              above.
+              Rule-based pass, done in your browser. The AI rewrite (full-sentence
+              plain English) is the next step and runs server-side — its reading
+              level is measured with the same meter above.
             </p>
+          </section>
+        )}
+
+        {hasText && AI_ENABLED && (
+          <section className="mt-8">
+            <div className="flex items-center justify-between">
+              <h2 className="mb-2 font-medium">
+                AI plain-English rewrite (Amazon Bedrock)
+              </h2>
+              <button
+                onClick={callAI}
+                disabled={ai.state === "loading"}
+                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              >
+                {ai.state === "loading" ? "Rewriting…" : "Rewrite with AI"}
+              </button>
+            </div>
+            {ai.state === "done" && ai.text && (
+              <>
+                <div className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap shadow-sm">
+                  {ai.text}
+                </div>
+                <p className="mt-2 text-sm font-medium text-emerald-700">
+                  Reading level of the AI rewrite: grade {analyze(ai.text).grade}{" "}
+                  (letter as sent: {before.grade})
+                </p>
+              </>
+            )}
+            {ai.state === "error" && (
+              <p className="text-sm text-red-700">
+                AI rewrite unavailable: {ai.error}
+              </p>
+            )}
+            {ai.state !== "done" && ai.state !== "error" && (
+              <p className="mt-2 text-xs text-slate-500">
+                Server-side rewrite via Amazon Bedrock. The letter is rewritten in
+                memory and not stored.
+              </p>
+            )}
           </section>
         )}
 

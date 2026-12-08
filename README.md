@@ -39,8 +39,10 @@ Entry in the AWS Builder Center **"Amplify Your Ideas"** hackathon (Dec 2026 –
 - **Frontend + rules engine (shipped):** Next.js 16 / React 19 / Tailwind 4.
   `lib/readability.ts` — deterministic Flesch engine; `lib/jargon.ts` — auditable
   translation table; checklist derived from the letter with regexes.
-- **AI rewrite (next step):** a server route calling Amazon Bedrock for the
-  full-sentence plain-English rewrite; its output is measured by the same meter.
+- **AI rewrite (shipped, flag-off):** `app/api/rewrite/route.ts` — Amazon Bedrock
+  (Nova Micro default) behind `NEXT_PUBLIC_BEDROCK_ENABLED=1`; safety-pinned system
+  prompt (rephrase only, doses exact, never advise). The rule-based pass carries the
+  demo; the AI lands behind an env var when costs/permissions are cleared.
 - **Data:** none required for the core loop. No accounts, no PII storage.
 
 ## Run it locally
