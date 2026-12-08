@@ -10,6 +10,10 @@
   --color-accent: #0f6b5c;
   --color-accent-soft: #e7f0ed;
   --color-danger: #9a3324;
+  /* Highlighter theme: a yellow marker on hard words, a green marker on the
+     plain words that replace them. Ink on both passes WCAG AA. */
+  --color-mark: #fbe38e;
+  --color-mark-plain: #cdebd6;
 
   --font-sans: var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -50,6 +54,33 @@ textarea,
 select,
 button {
   accent-color: var(--color-accent);
+}
+
+/* The highlighter mark. The gradient leaves a thin gap above and below, like
+   a real marker pen. It wraps over line breaks without a broken edge. */
+.hl {
+  color: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent 10%,
+    var(--color-mark) 10%,
+    var(--color-mark) 92%,
+    transparent 92%
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hl[data-view="plain"] {
+  --color-mark: var(--color-mark-plain);
+}
+
+.hl:hover,
+.hl[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 
 /* The one authored motion: results arrive once, with an exponential ease-out. */

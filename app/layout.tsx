@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Discharge Companion — hospital discharge letters in plain English",
+  title: "Discharge Companion: your hospital letter in plain words",
   description:
-    "Paste a hospital discharge letter and get a plain-English rewrite, a 48-hour care checklist, and the questions to ask at the follow-up. A live readability meter shows the reading level dropping. Privacy-first: nothing identifiable is stored.",
+    "Paste a hospital discharge letter. See each hard word marked and explained, for UK and US letters. Get a 48-hour checklist and questions for the follow-up. The letter stays in your browser.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
