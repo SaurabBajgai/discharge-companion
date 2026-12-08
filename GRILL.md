@@ -1,11 +1,11 @@
-# GRILL - design decisions for Discharge Companion
+# GRILL: design decisions for Discharge Companion
 
 This records the implementation interview that shaped this build: the decisions,
 the rejected branches, and what hangs off what. Written as rounds, the way the grill
 runs: only questions whose prerequisites were settled. Facts came from the codebase
 and the live platform; decisions came from the person.
 
-## Round 1 - what are we actually building
+## Round 1: what are we actually building
 
 **Q1: What is the actual objective?**
 Not "another AI summariser". The entry scores on usefulness for a named user, and the
@@ -19,7 +19,7 @@ Rejected: clinician-side summariser (flooded direction, weaker story).
 The family member holding the pillbox the night their parent comes home. Not the
 patient, not the GP. The carer-side framing is the moat against the generic "medical
 AI assistant".
-**Decided:** carer-side, UK, health household knowledge as context.
+**Decided:** carer-side, UK and US, health household knowledge as context.
 
 **Q3: What is out of scope on day one?**
 Accounts, storage, multi-language, WhatsApp delivery, clinician review queue. The core
@@ -27,11 +27,11 @@ loop must work with zero backend writes.
 **Decided:** strictly out of scope for v1; the hackathon demo lives or dies on the
 core loop.
 
-## Round 2 - how does it work
+## Round 2: how does it work
 
 **Q4: AI-first or rules-first?**
 Organisers had not cleared separately-billed services; the judge rubric rewards
-originality and craft. A 60-term auditable translation table is original and readable;
+originality and craft. An open, checkable word table is original and readable;
 a Bedrock wrapper is a wrapper.
 **Decided:** rules-first, shipped and load-bearing. The AI rewrite ships behind a
 feature flag with a safety-pinned prompt (rephrase only, doses exact, never advise).
@@ -55,7 +55,7 @@ It did not. The SSR route runs on compute. A static-export fallback is documente
 DEPLOY.md if a future dependency forces it.
 **Decided:** keep SSR so the API route stays possible; verify every push with curl.
 
-## Round 3 - what breaks
+## Round 3: what breaks
 
 **Q8: Someone pastes a letter with real names.**
 The UI says to strip identifiers first; nothing is stored or uploaded either way. The
@@ -79,17 +79,42 @@ enabled, costs a fraction of a penny per rewrite at Nova Micro list price.
 **Decided:** state real numbers in the article; cost is a required paragraph, not
 boilerplate.
 
-## Round 4 - how it is told
+## Round 4: how it is told
 
 **Q12: What is the demo's anchor?**
-Two numbers: grade 22.4 as sent, 8.0 after the pass, measured by the same engine the
-user sees live.
-**Decided:** the meter is the product on screen; the video and article lead with it.
+The highlighter, then three honest numbers from the same engine the user sees. UK
+sample: long medical words 28 to 17, reading ease 21.9 to 35.8, grade 15.3 to 14.1.
+US sample: long medical words 21 to 15, reading ease 38.1 to 48.5, grade 11 to 10.2.
+Source: `npm run test:engine`.
+**Decided:** never claim a number that the engine did not print. An earlier script
+claimed "22.4 to 8.0" for the rules pass. That was wrong and is removed.
 
 **Q13: What stays human?**
 Platform UI bits that ignore scripted events (tag picker): one verified manual pass at
 publish, collected into a single named batch.
 **Decided:** automation everywhere else; one honest manual step.
+
+## Round 5: cleanup before publish
+
+**Q14: What is the visual theme?**
+Options: Highlighter, Kitchen table, two-column Dictionary.
+**Decided:** Highlighter. Hard words get a yellow marker. Tap a word to see its meaning.
+The Plain words view shows the replacement words with a green marker. It adds a feature,
+not only a style.
+
+**Q15: UK only, or UK and US?**
+**Decided:** both, with a manual switch. Auto-detect from the browser language waits
+until there is a need. Entries without a locale tag apply to both. `od` is UK only,
+because in US notes "OD" can mean the right eye.
+
+**Q16: Turn on Bedrock?**
+There is a use case: rules change words, but only a rewrite makes sentences shorter.
+**Decided:** keep it ready behind the flag, with a consent line and a number check on
+the AI output. Turn it on when the organisers allow separately billed services.
+
+**Q17: Text style?**
+**Decided:** Simple English everywhere. No dashes used as punctuation. The engine test
+fails if the page text has an em dash or en dash.
 
 ## Open items (not decided, blocking nothing)
 

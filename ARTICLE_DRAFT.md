@@ -1,88 +1,99 @@
-# ARTICLE DRAFT (Builder Center post, to be published by Saurab) - v2, unslopped
+# ARTICLE DRAFT (Builder Center post, Saurab publishes it)
 
 <!--
-Requirements mapped: (a) overview/problem, (b) aha, (c) tip/resource, (d) learned +
-would do differently, (e) cost of running, (f) category tag, (g) links (video TODO at
-publish). All numbers below are measured on the shipped code. >500 words target met.
+Rules check: overview and problem, why it matters, aha, tip or resource, what I learned
+and would do differently, cost to run, category tag, links. Target: 500+ words.
+Before you publish:
+  1. Run `npm run test:engine` and check that the numbers below still match.
+  2. Check the Amplify free tier terms for your account (they changed in 2025).
+  3. Check the Nova Micro price on the Bedrock pricing page.
+  4. Put in the video link.
+Keep this file free of dashes used as punctuation.
 -->
 
-## Discharge Companion: a hospital discharge letter, in plain English
+## Discharge Companion: your hospital letter, in plain words
 
-**Category: #social-good (health)** · [live app](https://discharge-companion.amplify.app) · [code](https://github.com/SaurabBajgai/discharge-companion) · [demo video](VIDEO_LINK)
+**Category: #social-good** · [Live app](https://discharge-companion.amplify.app) ·
+[Code](https://github.com/SaurabBajgai/discharge-companion) · [Demo video](VIDEO_LINK)
 
-A hospital discharge letter is written by a clinician for the next clinician. Then it is
-handed to the least prepared person in the room: a relative who has to get the tablets
-right that same night. It is full of abbreviations (PRN, TDS, INR), four-syllable words
-(anticoagulation, haemodynamically), and sentences that run thirty-plus words. I have
-worked around healthcare data systems for years, and the gap is always the same: the data
-is there, the comprehension is not.
+### The problem
 
-Discharge Companion answers one question: what does this letter actually mean, and what
-do I do in the next 48 hours? You paste the letter. The app counts the long medical words,
-scores how hard it reads, translates the jargon with a table that shows every swap, splits
-the buried sentences, derives a 48-hour checklist from the letter's own content (follow-up
-dates, blood thinner questions, sugar monitoring), and drafts the questions to take to the
-follow-up appointment. A sample letter is included, synthetic and labelled fictional, so
-you can try it on nothing real.
+When a patient leaves hospital, they get a discharge letter. A doctor writes it for the
+next doctor. Then the hospital gives it to the person who is least ready to read it: a
+son or daughter who must get the medicines right that same night.
 
-### The aha: my metric fought back
+The letter is full of short forms like PRN, TDS and INR. In the US it says BID, NPO and
+PCP. It has long words like "anticoagulation" and "haemodynamically". Many sentences have
+more than 25 words. I work on healthcare software, and I see the same gap again and
+again. The data is there. The understanding is not.
 
-I built the readability engine before any interface, because I wanted the demo to stand on
-numbers. Then the numbers did something I did not expect. The first pass replaced jargon
-the way a helpful person would: "anticoagulation" became "blood thinning treatment",
-"phlebotomy" became "blood tests". And the Flesch-Kincaid grade went UP, from 15.3 to 16.8.
+### What I built
 
-The reason is arithmetic. The grade weights words-per-sentence heavily. Plain words are
-usually longer than clinical shorthand; three honest words replace one clumped coinage,
-and the sentence carrying them gets longer while its syllables drop. My "plain English"
-was easier to read and scored harder to read.
+Discharge Companion answers two questions: what does this letter mean, and what do I do
+in the next 48 hours?
 
-That failure shaped the product. The pass now does three things and reports all three
-honestly: it lists every jargon term it swapped, it counts the long medical words (28 to
-20 on the sample letter), and it breaks the sentences that semicolons were hiding. On the
-sample, the readability score moves from 22 to 33, where higher is easier, and the grade
-moves from 15.3 to 14.3. The full sentence-level rewrite, the one that reaches grade 8, is
-an AI step, and it ships behind a feature flag: the organisers have not yet ruled on
-separately-billed services, and I was not willing to let the demo depend on an unanswered
-billing question. The AI prompt is pinned in the repo: rephrase only, keep every dose and
-date exactly, never advise.
+You paste the letter. The app marks each hard word, like a highlighter pen on paper. Tap
+a marked word to see what it means. Press **Plain words** and the letter shows each hard
+word changed to an everyday word, marked in green. A switch at the top changes between
+UK and US letters. The switch changes the word list, the emergency number (999 or 911),
+the family doctor (GP or primary care doctor) and the reading scale.
 
-### The second aha: privacy as an architecture, not a promise
+The app also measures how hard the letter is to read, before and after. It makes a
+48-hour checklist from the letter (the follow-up date, questions about blood thinners
+and blood sugar). It writes questions to take to the follow-up. Two sample letters are
+included. Both are made up.
 
-There is no database. No accounts. The readability engine, the translation table and the
-checklist builder are pure modules that run in the browser. A pasted letter exists inside
-the tab and then it is gone. When people paste something sensitive, the only answer that
-holds under scrutiny is "it never left your browser". The AI route, when enabled, rewrites
-in memory and stores nothing, and that is written in the code, not just the copy.
+### Aha 1: my score went the wrong way
+
+I built the reading meter before the page, because I wanted the demo to stand on
+numbers. Then the numbers surprised me. My first pass changed "anticoagulation" to
+"blood thinning treatment". The letter was easier to read, but the grade went up.
+
+The reason is maths. The Flesch-Kincaid grade counts words per sentence. Plain words
+often need more words than one clinical term, so the sentences got longer. Now the app
+shows three numbers, not one: long medical words (28 to 17 on the UK sample), reading
+ease (21.9 to 35.8, higher is easier) and grade (15.3 to 14.1). I tell the truth about
+the grade. Rules change words, not sentence length. Only a full rewrite makes the grade
+fall a lot.
+
+### Aha 2: a full stop changed a dose
+
+When I cleaned up the code for this entry, I wrote a test that checks every number in
+the letter after the change. It failed. An old rule put a space after each full stop, so
+"2.5mg" became "2. 5mg". On a medicine list, that is a dangerous error. I removed the
+rule and kept the test. Now the same check also guards the AI rewrite. If the AI loses a
+number from the letter, the page shows a warning. In healthcare software, the test that
+checks numbers is worth more than any clever feature.
+
+### Privacy is the design
+
+There is no database and there are no accounts. The word list, the meter and the
+checklist run in the browser. The letter stays in the tab. The optional AI rewrite with
+Amazon Bedrock runs only when you press its button, it rewrites in memory, and the route
+logs no letter text.
 
 ### A tip for the community
 
-Test your "AI app" with the AI switched off, before you build the interface. Write the
-deterministic core as a pure module, and smoke it from the CLI: with Node 24 you can run a
-TypeScript file directly with `node --experimental-strip-types`. If the product still
-produces a measurable result, you have a product; if it collapses into an API call, you
-have a wrapper. The second tip is operational: Builder Center's project forms use AWS
-Cloudscape components, and scripted clicks silently do nothing on them. Budget one manual,
-human pass for the modal buttons and the tag picker instead of fighting the framework.
+Test your "AI app" with the AI off. Write the core as plain modules and run them from
+the command line first. Node.js can run a TypeScript file with
+`node --experimental-strip-types`. If the product still gives a useful result, you have
+a product. If not, you have a wrapper. Second tip: some Builder Center form buttons do
+not respond to scripted clicks. Plan one manual pass for the tag picker and the dialogs.
 
-### What I learned, what I would do differently
+### What I learned, and what I would do differently
 
-Metrics lie when you read only one of them. I shipped a feature because a number went
-down, and had to walk it back the same day when a second number went up. Read the
-arithmetic before you trust the score. I would also deploy on day one every time: this was
-the week I connected a GitHub repo to Amplify Hosting in the console, and a live URL
-changed how I thought about every commit afterwards. Next 16's new Cache Components also
-rejected two habits I had used for years in route handlers, a useful reminder that the
-framework moved under everyone this year. And I would budget for a real contrast check
-early: my first slate-on-grey palette passed my eye and failed the maths.
+One number can lie. Read the maths behind a score before you trust it. I would deploy on
+day one again: a live URL changed how I thought about each commit. I would also write
+the number test on day one, not at cleanup time. And I would check colour contrast
+early. My first grey palette looked fine to me and failed the contrast check.
 
 ### What it costs to run
 
-£0.00 so far. One Next.js app on AWS Amplify Hosting's free tier (1,000 build minutes a
-month and 15 GB of transfer in the first year; a demo and a judge audience fit with room
-to spare), no database, no paid services. The disabled AI route, if it is ever cleared,
-would cost a fraction of a penny per rewrite at Nova Micro list prices. A hundred demo
-rewrites would still round to about a tenth of a penny.
+<!-- Check both prices before you publish. -->
+$0 so far. The app is one Next.js app on the AWS Amplify Hosting free tier, with no
+database and no paid services. If the AI rewrite is on, each rewrite costs a very small
+amount: about 1,000 tokens in and 800 tokens out at Nova Micro list prices is less than
+$0.001. One hundred demo rewrites cost less than 2 cents.
 
-*Made for the AWS Amplify "Your Ideas" competition. Not medical advice: the tool explains
-the words; the care team decides the care.*
+*Made for the AWS Amplify Your Ideas competition. This is not medical advice. The app
+explains the words. The care team decides the care.*
