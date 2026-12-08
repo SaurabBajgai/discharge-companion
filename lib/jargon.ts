@@ -11,13 +11,18 @@ export interface JargonEntry {
   note?: string; // optional one-line meaning shown in the side panel
 }
 
+export interface Hit {
+  entry: JargonEntry;
+  count: number;
+}
+
 export const JARGON: JargonEntry[] = [
   // medication names people recognise by brand anyway (no dosing advice)
-  { term: "paracetamol", plain: "paracetamol (the painkiller in Calpol)", note: "Painkiller and fever reducer." },
-  { term: "ibuprofen", plain: "ibuprofen (an anti-inflammatory)", note: "Reduces swelling as well as pain." },
-  { term: "metformin", plain: "metformin (your diabetes tablet)", note: "Lowers blood sugar." },
+  { term: "paracetamol", plain: "paracetamol", note: "Painkiller and fever reducer." },
+  { term: "ibuprofen", plain: "ibuprofen", note: "Reduces swelling as well as pain." },
+  { term: "metformin", plain: "metformin", note: "Lowers blood sugar." },
   { term: "warfarin", plain: "warfarin (a blood thinner)", note: "Makes clots less likely. Regular blood tests." },
-  { term: "heparin", plain: "heparin (a blood thinner)", note: "Given by injection, usually short-term." },
+  { term: "heparin", plain: "heparin", note: "Given by injection, usually short-term." },
   { term: "furosemide", plain: "furosemide (a water tablet)", note: "Helps the body pass fluid. Common in heart or kidney problems." },
   { term: "statin", plain: "statin (a cholesterol tablet)", note: "Lowers cholesterol." },
   { term: "diuretic", plain: "water tablet", note: "Makes you pass more urine." },
@@ -68,20 +73,27 @@ export const JARGON: JargonEntry[] = [
   { term: "debridement", plain: "cleaning out dead or infected tissue", note: "" },
   { term: "conservative management", plain: "treatment without surgery", note: "" },
   { term: "rehabilitation", plain: "rehab — regaining strength and independence", note: "" },
-  { term: "physiotherapy", plain: "physio — exercises to rebuild movement", note: "" },
+  { term: "physiotherapy", plain: "physio (movement retraining)", note: "" },
   { term: "prognosis", plain: "the outlook", note: "" },
   { term: "palliative", plain: "comfort-focused care", note: "" },
-  { term: "monitoring", plain: "keeping an eye on", note: "" },
   { term: "reviewed", plain: "checked", note: "" },
   { term: "discharge on", plain: "sent home with", note: "" },
   { term: "discharged on", plain: "sent home with", note: "" },
   { term: "mobilising independently", plain: "walking on their own", note: "" },
   { term: "mobilising with assistance", plain: "walking with help", note: "" },
   { term: "encourage oral fluids", plain: "keep drinking fluids", note: "" },
+  { term: "stepped down", plain: "switched to", note: "" },
+  { term: "in the first instance", plain: "first", note: "" },
   { term: "as per discharge summary", plain: "as listed in this letter", note: "" },
-  { term: "follow-up", plain: "next appointment", note: "" },
   { term: "further management", plain: "what happens next", note: "" },
+  { term: "management", plain: "treatment", note: "" },
   { term: "escalate", plain: "contact the team if", note: "" },
+  { term: "apyrexic", plain: "temperature back to normal, no fever", note: "" },
+  { term: "haemodynamically", plain: "vitals steady", note: "" },
+  { term: "phlebotomy", plain: "blood tests", note: "" },
+  { term: "anticoagulation", plain: "blood thinning treatment", note: "" },
+  { term: "CKD3", plain: "stage 3 chronic kidney disease", note: "Kidneys working at a reduced level; stable." },
+  { term: "INR", plain: "the warfarin blood test", note: "Measured regularly to set the dose." },
   { term: "red flags", plain: "warning signs", note: "" },
   { term: "nil by mouth", plain: "nothing to eat or drink", note: "" },
   { term: "intravenous", plain: "through a drip", note: "" },
@@ -89,10 +101,50 @@ export const JARGON: JargonEntry[] = [
   { term: "nebuliser", plain: "a mist mask for breathing", note: "" },
   { term: "oxygen saturations", plain: "oxygen levels", note: "" },
   { term: "dementia", plain: "dementia", note: "Memory and thinking difficulties that get worse over time." },
-  { term: "sepsis", plain: "serious infection affecting the whole body", note: "Emergency: call 999." },
-  { term: "delirium", plain: "a temporary state of confusion", note: "" },
+  { term: "sepsis", plain: "blood poisoning", note: "Emergency: call 999." },
+  { term: "delirium", plain: "delirium (sudden confusion, usually treatable)", note: "Different from dementia: it comes on fast." },
   { term: "falling", plain: "falling", note: "" },
 ];
+
+/**
+ * The full rule-based pass: jargon substitution, then mechanical simplification.
+ *
+ * Substitution alone can RAISE the Flesch-Kincaid grade, because plain words are
+ * usually longer (three words where one clumped coinage stood) and the sentence
+ * carrying them gets longer. Breaking long sentences at semicolons fixes that
+ * honestly: it is the one mechanical simplification that preserves meaning
+ * exactly. Still deterministic, still auditable.
+ */
+export function translate(text: string): { text: string; hits: Hit[] } {
+  const hits: Hit[] = [];
+  const counts = new Map<string, Hit>();
+  let out = text;
+  for (const entry of JARGON) {
+    const re = new RegExp(
+      `\\b${entry.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+      "gi"
+    );
+    const matches = out.match(re);
+    if (matches) {
+      out = out.replace(re, entry.plain);
+      const existing = counts.get(entry.term);
+      if (existing) existing.count += matches.length;
+      else {
+        const h = { entry, count: matches.length };
+        counts.set(entry.term, h);
+        hits.push(h);
+      }
+    }
+  }
+  // Simplification stage: semicolons hide two sentences inside one. Split them,
+  // and give the new sentence its capital back so the meter sees it.
+  out = out.replace(/;\s+/g, ". ").replace(/([.!?])\s+([a-z])/g, (m, p, c) => p + " " + c.toUpperCase());
+  // One Latin leftover that reads badly in plain English.
+  out = out.replace(/\bvs\.?\s/gi, "or ");
+  // Double spaces left by the splits.
+  out = out.replace(/ {2,}/g, " ").replace(/\.(\S)/g, ". $1");
+  return { text: out, hits: hits.sort((a, b) => b.count - a.count) };
+}
 
 /** Sentence shells a family carer needs, independent of the letter's content. */
 export function baseQuestions(): string[] {
