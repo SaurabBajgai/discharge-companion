@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:engine": "node --experimental-strip-types scripts/smoke-engine.ts"
+    "test:engine": "node --experimental-strip-types scripts/smoke-engine.ts",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1187.0",
