@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { findDateItems, findDischargeDate, formatDay, planEvents } from "../../lib/dates";
 import { buildIcs } from "../../lib/ics";
 import type { Locale } from "../../lib/locale";
@@ -26,15 +26,28 @@ type Edit = { off?: boolean; date?: string; title?: string };
  * One-off dates from the letter, as calendar reminders. The user ticks each
  * one, can change its date and title, and saves one .ics file. Nothing is
  * sent anywhere. Give it key={letter}, so edits reset when the letter changes.
+ * `defaultLeft` replaces today's date when the letter has none, and `compact`
+ * leaves out the intro text. The demo uses both.
  */
-export function DatesToRemember({ letter, locale }: { letter: string; locale: Locale }) {
+export function DatesToRemember({
+  letter,
+  locale,
+  defaultLeft,
+  compact = false,
+}: {
+  letter: string;
+  locale: Locale;
+  defaultLeft?: string;
+  compact?: boolean;
+}) {
   const today = useToday();
+  const uid = useId();
   const found = useMemo(() => findDateItems(letter), [letter]);
   const fromLetter = useMemo(() => findDischargeDate(letter, locale), [letter, locale]);
   const [leftEdit, setLeftEdit] = useState<string | null>(null);
   const [edits, setEdits] = useState<Record<string, Edit>>({});
 
-  const left = leftEdit ?? fromLetter ?? today;
+  const left = leftEdit ?? fromLetter ?? defaultLeft ?? today;
   const events = useMemo(
     () => (left ? planEvents(found, left, locale) : []),
     [found, left, locale]
@@ -61,8 +74,8 @@ export function DatesToRemember({ letter, locale }: { letter: string; locale: Lo
   }
 
   return (
-    <section className="mt-10" aria-labelledby="dates-h">
-      <h2 id="dates-h" className="text-lg font-semibold tracking-[-0.01em]">
+    <section className="mt-10" aria-labelledby={`${uid}-h`} data-dates>
+      <h2 id={`${uid}-h`} className="text-lg font-semibold tracking-[-0.01em]">
         Dates to remember
       </h2>
       {found.items.length === 0 ? (
@@ -72,25 +85,27 @@ export function DatesToRemember({ letter, locale }: { letter: string; locale: Lo
         </p>
       ) : (
         <>
-          <p className="mt-2 text-[15px] text-mut">
-            Each date becomes a reminder in your calendar, a few days early, so
-            there is time to check it is booked. The reminder says who to
-            contact and why. Things you do every day are not here.
-          </p>
+          {!compact && (
+            <p className="mt-2 text-[15px] text-mut">
+              Each date becomes a reminder in your calendar, a few days early, so
+              there is time to check it is booked. The reminder says who to
+              contact and why. Things you do every day are not here.
+            </p>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <label htmlFor="left-date" className="font-medium">
+            <label htmlFor={`${uid}-left`} className="font-medium">
               Date you left hospital
             </label>
             <input
-              id="left-date"
+              id={`${uid}-left`}
               type="date"
               value={left ?? ""}
               onChange={(e) => setLeftEdit(e.target.value || null)}
               className="rounded-md border border-line bg-surface px-2 py-1 tabular-nums focus:border-accent focus:outline-none"
             />
             <span className="text-faint">
-              {leftEdit ? "You changed this." : fromLetter ? "From the letter." : "Today. Change it if you left on another day."}
+              {leftEdit ? "You changed this." : fromLetter ? "From the letter." : defaultLeft ? "A sample date." : "Today. Change it if you left on another day."}
             </span>
           </div>
 

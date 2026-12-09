@@ -104,3 +104,19 @@ button {
     animation: none;
   }
 }
+
+/* How-it-works demo: the phone frame. The page parts inside are laid out at a
+   real phone width (360px), then zoomed. Larger on small screens, where the
+   phone frame shows alone; smaller beside the desktop frame. */
+.demo-phone {
+  --demo-zoom: 0.85;
+  width: calc(360px * var(--demo-zoom) + 12px);
+}
+.demo-phone-zoom {
+  zoom: var(--demo-zoom);
+}
+@media (min-width: 64rem) {
+  .demo-phone {
+    --demo-zoom: 0.72;
+  }
+}

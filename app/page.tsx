@@ -9,6 +9,7 @@ import { SAMPLES } from "../lib/samples";
 import { Highlighter, type View } from "./_components/Highlighter";
 import { Segmented } from "./_components/Segmented";
 import { DatesToRemember } from "./_components/DatesToRemember";
+import { Demo } from "./_components/Demo";
 
 const AI_ENABLED = process.env.NEXT_PUBLIC_BEDROCK_ENABLED === "1";
 
@@ -142,6 +143,8 @@ export default function Home() {
             )}
           </p>
         </section>
+
+        {!hasText && <Demo locale={locale} onTry={() => setLetter(SAMPLES[locale])} />}
 
         {hasText && (
           <div className="settle">

@@ -8,9 +8,19 @@ export type View = "original" | "plain";
 /**
  * The letter with each jargon term marked. Tap or press Enter on a mark to see
  * what it means. In the plain view, each mark shows the plain word instead.
+ * `selected` lets the demo choose the word; the page leaves it out.
  */
-export function Highlighter({ segments, view }: { segments: Segment[]; view: View }) {
-  const [selected, setSelected] = useState<string | null>(null);
+export function Highlighter({
+  segments,
+  view,
+  selected: fixedSelected,
+}: {
+  segments: Segment[];
+  view: View;
+  selected?: string | null;
+}) {
+  const [picked, setSelected] = useState<string | null>(null);
+  const selected = fixedSelected === undefined ? picked : fixedSelected;
   const entry = selected
     ? segments.find((s) => s.entry?.term.toLowerCase() === selected)?.entry
     : undefined;
