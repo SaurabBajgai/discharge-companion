@@ -21,11 +21,13 @@ letter stays in your browser.
 
 ## More images (if the form allows a gallery)
 
-1. `docs/screenshots/uk-highlighter.png`: the UK sample letter with hard words marked
-   and one meaning shown.
-2. `docs/screenshots/uk-plain-words.png`: the same letter in plain words.
-3. `docs/screenshots/us-switch.png`: the US switch with the US sample letter.
-4. `docs/screenshots/mobile-us.png`: the page on a phone.
+1. `docs/showcase/step-1.webp`: the letter, the UK and US switch and the reading level,
+   on a desktop and a phone.
+2. `docs/showcase/step-2.webp`: hard words marked, and the meaning of one word.
+3. `docs/showcase/step-3.webp`: Dates to remember, ready to add to a calendar.
+
+If the form does not take WebP files, make PNG copies with
+`npm run screenshots -- --format=png --out=docs/showcase/png` (see the README).
 
 All images show made-up sample letters only.
 
@@ -47,6 +49,8 @@ that same night.
 - Makes a checklist for the next 48 hours, and questions for the follow-up.
 - **Dates to remember**: turns one-off dates in the letter ("review in 3 weeks") into
   calendar reminders. Each one says who to contact and why, in the letter's own words.
+- A short demo on the first page shows the three steps on a desktop and a phone, using
+  a made-up letter.
 
 **Safety.** Numbers never change: a test checks every dose and date. The app explains
 words. It does not give medical advice. An optional AI rewrite (Amazon Bedrock) is

@@ -214,6 +214,66 @@ Questions to grill before building it:
 - The AI output only fills the review list. The user still ticks each item (Q23).
 - Price per use against the Bedrock cost per call.
 
+## Round 7: how-to-use demo and README images
+
+The idea: show how to use the app on a desktop and on a phone, inside the app and in the
+README, and replace the old screenshots.
+
+**Q32: What form?**
+**Decided:** a live demo inside the app. The README images come from the same three
+steps (Q43).
+
+**Q33: Which steps?**
+**Decided:** three. 1: paste a letter or try a sample (UK/US switch and reading level
+visible). 2: tap a marked word, then Plain words. 3: Dates to remember, then Add to
+calendar.
+
+**Q34: How are the images made?**
+**Decided:** a committed script with a fixed date, so each run gives the same images.
+Run it again when the UI changes.
+
+**Q35: Images in the repo or in a GitHub issue?**
+**Decided:** in the repo, compressed. An issue upload does not make the clone smaller
+(git history keeps the old images; history is not rewritten), does not change the code
+size (GitHub's language stats skip images, and Amplify does not deploy `docs/`), cannot
+be automated, and is not versioned with the code.
+
+**Q36: Design method?**
+**Decided:** the `claude-design` skill with the colours in `app/globals.css`, as for the
+cover.
+
+**Q38: Where is the demo?**
+**Decided:** on the empty page, under the text box. It goes away when a letter is pasted.
+A "Try it yourself" button loads the sample.
+
+**Q39: What does it show?**
+**Decided:** one scripted state machine drives a desktop frame and a phone frame. Side by
+side on wide screens. On a phone, only the phone frame shows.
+
+**Q40: Real parts or drawn mockups?**
+**Decided:** the real highlighter and dates list, fed by the real engine with the sample
+letter, shown smaller. The download and text fields are off inside the demo. It cannot
+drift from the app, and each number in it is a real engine result.
+
+**Q41: How does it play?**
+**Decided:** it moves through the steps by itself, about 4 seconds each, with Pause, Back,
+Next and a step label, all usable by keyboard. With `prefers-reduced-motion` it does not
+play by itself. It stops for good when the user clicks inside it.
+
+**Q42: README images?**
+**Decided:** `scripts/screenshots.mjs` opens the app at `?demo=1`, `2` and `3` with a
+fixed date, at 1280 and 390 pixels wide. It puts the desktop and phone shots side by side
+and saves `docs/showcase/step-1.png` to `step-3.png`. The README gets a "How to use"
+section with them.
+
+**Q43: Old screenshots?**
+**Decided:** drop the 4 files in `docs/screenshots/` when the new images exist. Point the
+`PROJECT_LISTING.md` gallery at the new ones. The cover stays.
+
+**Q44: Time box?**
+**Decided:** the demo is done and tested by about 22 Dec. If not, ship the README images
+without the demo, and keep the demo for the finalist week. The video can open with it.
+
 ## Open items (not decided, blocking nothing)
 
 - Organiser answer on separately-billed services (Bedrock route stays flag-off).

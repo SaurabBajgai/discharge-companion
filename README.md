@@ -29,6 +29,25 @@ give medical advice. It explains the words, and it sends you back to your care t
 
 **Live app:** https://discharge-companion.amplify.app
 
+## How to use
+
+The same steps play as a short demo on the app's first page, on a desktop frame and a
+phone frame. The letter in the pictures is made up.
+
+**1. Paste the letter, or try a sample.** Pick UK or US. The page shows how hard the
+letter is to read.
+
+![Step 1: the letter pasted, the UK and US switch, and the reading level, on a desktop and a phone](docs/showcase/step-1.webp)
+
+**2. Tap a marked word to see what it means.** Then switch to **Plain words** to read
+the whole letter in everyday words.
+
+![Step 2: hard words marked in yellow, and the meaning of TDS shown below the letter](docs/showcase/step-2.webp)
+
+**3. Add the dates to your calendar.** Each reminder says who to contact and why.
+
+![Step 3: Dates to remember, with one reminder for the last day of the tablets and one for the nurse review](docs/showcase/step-3.webp)
+
 ## What the rules do to the sample letters
 
 Both sample letters are made up. These numbers come from `npm run test:engine`.
@@ -50,6 +69,7 @@ little. The optional AI rewrite (below) also makes sentences shorter.
 | Reading meter | `lib/readability.ts` | Flesch Reading Ease and Flesch-Kincaid grade. No dependencies. |
 | Checklist and questions | `lib/checklist.ts` | Simple rules on the letter text. |
 | Dates to remember | `lib/dates.ts`, `lib/ics.ts` | Finds one-off dates, plans reminders, writes the `.ics` file (RFC 5545). |
+| How-to-use demo | `lib/demo.ts`, `app/_components/Demo.tsx` | The steps and their timing, and the two frames. The frames show the real page parts, fed by the real engine. |
 | Sample letters | `lib/samples.ts` | One UK letter and one US letter. Both are made up. |
 | Page | `app/page.tsx`, `app/_components/` | The highlighter, the switches, the checklist. |
 | AI rewrite (optional) | `app/api/rewrite/route.ts` | Amazon Bedrock (Nova Micro). Off by default. |
@@ -80,6 +100,15 @@ npm run test:engine  # safety rules and the numbers in the table above
 npm run lint
 npm run build
 ```
+
+To make the "How to use" pictures again after a change to the page (needs Google
+Chrome), start the app with `npm run build && npm run start`, then in a second terminal:
+
+```bash
+npm run screenshots  # writes docs/showcase/step-1.webp to step-3.webp
+```
+
+Open one step of the demo and hold it still: http://localhost:3000/?demo=2
 
 ### Turn on the AI rewrite (optional)
 
