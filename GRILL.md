@@ -116,6 +116,104 @@ the AI output. Turn it on when the organisers allow separately billed services.
 **Decided:** Simple English everywhere. No dashes used as punctuation. The engine test
 fails if the page text has an em dash or en dash.
 
+## Round 6: dates to remember (calendar reminders)
+
+The idea: find each one-off thing the family must do later (a review, a blood test, a
+clinic visit) and let them put it in their calendar. The event body says who to contact
+and why, so the reason is still clear weeks later.
+
+**Q18: Which items get an event?**
+**Decided:** one-off dated items ("review in 3 weeks", "BMP in 1 week") and end-of-course
+dates. Repeating items (daily, monthly, QDS, BID) get no event. Items tied to another
+event ("NPO after midnight before the echocardiogram") get no event, because the date is
+not known. "Only if" items ("call PCP if weight increases by more than 3 lb") get no
+event. They go in the body of the nearest contact event as "The letter also says to call
+if: ...".
+
+**Q19: What date do we count from?**
+**Decided:** one date field, "Date you left hospital". It is filled from the letter if
+the letter has a discharge date, else today. The user can change it, and every date moves
+with it. Never guess quietly.
+
+**Q20: How does an event get into the calendar?**
+**Decided:** one `.ics` file made in the browser. No Google or Outlook links, because those
+put the event text in a URL to a third party (hard rule 1).
+
+**Q21: When does the event fire?**
+**Decided:** a "check it is booked" day before the due date: 7 days before for items 2 weeks
+or more away, 2 days before for shorter ones. All day, with an alert at 9:00. Title like
+"Check: nurse review due about 29 Dec".
+
+**Q22: What is in the event body?**
+**Decided:** a fixed Simple English template: who to contact; why (the letter's words
+unchanged, then the plain words); what to ask (2 or 3 questions); what to have ready (the
+letter, the medicine list, the phone number from the letter); footer "Made by Discharge
+Companion. Not medical advice." Never the patient name, hospital name, ID numbers or the
+full letter. One line before the download: "This saves a short note to your calendar app."
+
+**Q23: Does the user check items first?**
+**Decided:** yes. A list with a tick box per item (on by default), a date and a title the
+user can change, and one "Add to calendar (N)" button. Nothing is added by itself. If no
+item is found, the page says so plainly.
+
+**Q24: Is this in the hackathon entry?**
+**Decided:** yes, if it is built and tested by about 20 Dec. If not, it waits for the
+finalist revision week.
+
+**Q25: End-of-course dates, when the letter does not say the start day?**
+The UK sample says "co-amoxiclav ... for a further 5 days" but not which day the tablets
+started in hospital. Counting from discharge can be up to 5 days late.
+**Decided:** keep them, and mark them as a guess. The body says: "The letter does not say
+which day the tablets started. Check the pharmacy label or ask the pharmacist."
+**Changed when built:** the title says "last day on or before Sat 12 Dec", not "about".
+A 5-day course that starts on the day the patient leaves ends on day 5, which is 4 days
+later. If it started in hospital, it ends earlier. So the date is the latest possible
+last day, and "on or before" is true where "about" was one day late.
+
+**Q26: Who to contact, per item?**
+**Decided:** a fixed table. GP or PCP follow-up: the GP practice or primary care office.
+Blood test: the GP practice or primary care office, to ask where to have it. Named clinic:
+the hospital clinic named in the letter. "Review" with no name: the hospital team on the
+letter, or the GP or PCP if not sure. No phone number in the event; the letters have none.
+
+**Q27: Date format and weekends?**
+**Decided:** UK "Mon 29 Dec", US "Mon, Dec 29". A check day on a Saturday or Sunday moves
+to the Friday before. The due date does not move.
+
+**Q28: Where on the page?**
+**Decided:** a new section "Dates to remember" after "The next 48 hours". The old checklist
+line "The follow-up is in N weeks. Book it now." becomes "See Dates to remember below."
+
+**Q29: Rules or AI to find the items?**
+**Decided:** rules now, in a new `lib/dates.ts`. AI is the next step, for later, as a paid
+plan (see "Later" below). Only documented now.
+
+**Q30: Two items on the same day?**
+**Decided:** one event per item. No merging.
+
+**Q31: What proves it works?**
+**Decided:** `test:engine` checks the exact items found in both samples, the skipped
+repeating items, and that numbers are unchanged. A new `.ics` test checks CRLF line ends,
+line folding at 75 bytes, escaping of `,` `;` `\`, and no patient name. A headless Chrome
+run downloads the file. Saurab imports it once into a test calendar on a Mac and a phone.
+
+## Later: AI reminders as a paid plan (documented only, not for this entry)
+
+After the rules version, the next step is an AI pass that finds dates and drafts the event
+text. It sits behind a subscription: the user pays through a payment link; on success, the
+app sends the letter through the AI prompt and shows the result in the same review list
+(Q23). This is after the hackathon entry, because the entry rules out accounts and
+separately billed services are not cleared (Q16).
+
+Questions to grill before building it:
+- How the app knows a payment is real. A success page alone is not proof, because anyone
+  can open its URL. It needs a server check of the payment (webhook or session lookup).
+- How a paid user is known without accounts or stored data (hard rule 1).
+- The consent line before the letter goes to the AI (as in Q16), and the number check on
+  the AI output (`missingNumbers`).
+- The AI output only fills the review list. The user still ticks each item (Q23).
+- Price per use against the Bedrock cost per call.
+
 ## Open items (not decided, blocking nothing)
 
 - Organiser answer on separately-billed services (Bedrock route stays flag-off).

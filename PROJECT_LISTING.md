@@ -45,6 +45,8 @@ that same night.
   family doctor (GP or primary care doctor) and the reading scale.
 - Measures how hard the letter is to read, before and after.
 - Makes a checklist for the next 48 hours, and questions for the follow-up.
+- **Dates to remember**: turns one-off dates in the letter ("review in 3 weeks") into
+  calendar reminders. Each one says who to contact and why, in the letter's own words.
 
 **Safety.** Numbers never change: a test checks every dose and date. The app explains
 words. It does not give medical advice. An optional AI rewrite (Amazon Bedrock) is

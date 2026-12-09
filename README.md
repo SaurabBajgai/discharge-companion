@@ -15,8 +15,13 @@ Paste the hospital discharge letter. The app:
   level scale.
 - **Measures how hard the letter is to read**, before and after the change. It uses the
   Flesch Reading Ease and Flesch-Kincaid formulas.
-- **Makes a 48-hour checklist** from the letter: the follow-up date, questions about
-  blood thinners, questions about blood sugar.
+- **Makes a 48-hour checklist** from the letter: questions about blood thinners and
+  questions about blood sugar.
+- **Dates to remember:** finds one-off dates in the letter ("review in 3 weeks", "BMP in
+  1 week", the last day of a course of tablets) and saves them as calendar reminders in
+  one `.ics` file. Each reminder says who to contact, why (the letter's own words) and
+  what to ask. Repeating things (daily, monthly) are left out. The file is made on the
+  device. Nothing is sent.
 - **Writes questions** to take to the follow-up appointment.
 
 The letter stays in your browser. The app has no database and no accounts. It does not
@@ -44,6 +49,7 @@ little. The optional AI rewrite (below) also makes sentences shorter.
 | UK and US settings | `lib/locale.ts` | Emergency number, family doctor, reading level words. |
 | Reading meter | `lib/readability.ts` | Flesch Reading Ease and Flesch-Kincaid grade. No dependencies. |
 | Checklist and questions | `lib/checklist.ts` | Simple rules on the letter text. |
+| Dates to remember | `lib/dates.ts`, `lib/ics.ts` | Finds one-off dates, plans reminders, writes the `.ics` file (RFC 5545). |
 | Sample letters | `lib/samples.ts` | One UK letter and one US letter. Both are made up. |
 | Page | `app/page.tsx`, `app/_components/` | The highlighter, the switches, the checklist. |
 | AI rewrite (optional) | `app/api/rewrite/route.ts` | Amazon Bedrock (Nova Micro). Off by default. |
