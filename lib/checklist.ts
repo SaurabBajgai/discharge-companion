@@ -5,6 +5,7 @@
  */
 
 import type { Hit } from "./jargon.ts";
+import { findDateItems } from "./dates.ts";
 import { type Locale, LOCALES } from "./locale.ts";
 
 export function buildChecklist(letter: string, locale: Locale): string[] {
@@ -17,12 +18,8 @@ export function buildChecklist(letter: string, locale: Locale): string[] {
     "Book the follow-up appointment named in the letter.",
     `Save the ward and ${l.doctor} phone numbers in your phone.`,
   ];
-  const fu = letter.match(/follow[- ]?up[^.\n]{0,100}?in\s+(\d+)\s+(day|week|month)/i);
-  if (fu) {
-    items.push(
-      `The follow-up is in ${fu[1]} ${fu[2]}${fu[1] === "1" ? "" : "s"}. Book it now.`
-    );
-  }
+  const fu = findDateItems(letter).items.some((i) => i.kind !== "course");
+  if (fu) items.push("See Dates to remember below.");
   if (/anticoagul|warfarin|heparin|apixaban|rivaroxaban|edoxaban|dabigatran|eliquis|xarelto|[DN]OAC/i.test(letter)) {
     items.push(
       `The letter names a blood thinner. Ask the ${l.doctor} which signs of bleeding to look for.`

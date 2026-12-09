@@ -8,6 +8,7 @@ import { LOCALES, type Locale } from "../lib/locale";
 import { SAMPLES } from "../lib/samples";
 import { Highlighter, type View } from "./_components/Highlighter";
 import { Segmented } from "./_components/Segmented";
+import { DatesToRemember } from "./_components/DatesToRemember";
 
 const AI_ENABLED = process.env.NEXT_PUBLIC_BEDROCK_ENABLED === "1";
 
@@ -266,6 +267,8 @@ export default function Home() {
                 ))}
               </ul>
             </section>
+
+            <DatesToRemember key={letter} letter={letter} locale={locale} />
 
             <section className="mt-10">
               <h2 className="text-lg font-semibold tracking-[-0.01em]">
