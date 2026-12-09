@@ -11,6 +11,7 @@ import { buildChecklist, buildQuestions } from "../lib/checklist.ts";
 import { SAMPLES } from "../lib/samples.ts";
 import { findDateItems, findDischargeDate, planEvents } from "../lib/dates.ts";
 import { buildIcs } from "../lib/ics.ts";
+import { DEMO_WORD, type DemoState, SCENES, STEP_COUNT, demoParagraph, isPlaying, sceneFromParam, step } from "../lib/demo.ts";
 import type { Locale } from "../lib/locale.ts";
 
 const numbers = (s: string) => s.match(/\d+(?:\.\d+)?/g) ?? [];
@@ -132,6 +133,29 @@ assert.equal(findDischargeDate(SAMPLES.uk, "uk"), null); // "Discharged on: co-a
     true
   );
   assert.doesNotMatch(ics, /Ms\. Z|Dr\. Q/);
+}
+
+// 7. The how-to-use demo.
+{
+  assert.deepEqual(SCENES.map((s) => s.step), [1, 2, 2, 3]);
+  assert.equal(new Set(SCENES.map((s) => s.step)).size, STEP_COUNT);
+  // ?demo=N opens the first scene of step N. Bad values are ignored.
+  assert.deepEqual(["1", "2", "3", "0", "4", "x", null].map(sceneFromParam), [0, 1, 3, null, null, null, null]);
+  // Plays by itself, except with reduced motion or a fixed step. The user's choice wins.
+  const s0: DemoState = { index: 0, userPlaying: null };
+  assert.equal(isPlaying(s0, false, false), true);
+  assert.equal(isPlaying(s0, true, false), false);
+  assert.equal(isPlaying(s0, false, true), false);
+  assert.equal(isPlaying(step(s0, "play"), true, false), true);
+  // Ticks loop. Back and Next stop the play.
+  assert.equal(step({ index: 3, userPlaying: null }, "tick").index, 0);
+  assert.deepEqual(step(s0, "back"), { index: 3, userPlaying: false });
+  assert.deepEqual(step(s0, "next"), { index: 1, userPlaying: false });
+  // The word the demo taps is a marked word in that paragraph of the sample.
+  for (const l of ["uk", "us"] as Locale[]) {
+    assert.ok(translate(demoParagraph(l), l).hits.some((h) => h.entry.term.toLowerCase() === DEMO_WORD[l]), `demo word ${l}`);
+  }
+  assert.doesNotMatch(SCENES.map((s) => s.caption).join(" "), /[\u2013\u2014]/);
 }
 
 for (const l of ["uk", "us"] as Locale[]) {
