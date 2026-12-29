@@ -6,7 +6,7 @@ and would do differently, cost to run, category tag, links. Target: 500+ words.
 Before you publish:
   1. Run `npm run test:engine` and check that the numbers below still match.
   2. Check the Amplify free tier terms for your account (they changed in 2025).
-  3. Check the Nova Micro price on the Bedrock pricing page.
+  3. Check that the Content Security Policy is on the live site.
   4. Put in the video link.
 Keep this file free of dashes used as punctuation.
 -->
@@ -43,6 +43,10 @@ The app also measures how hard the letter is to read, before and after. It makes
 and blood sugar). It writes questions to take to the follow-up. Two sample letters are
 included. Both are made up.
 
+It also finds one-off dates, like "review in 3 weeks", and saves them as calendar
+reminders. Follow-up reminders come a few days early, so there is time to check the
+appointment is booked. Each one says who to contact and why, in the letter's own words.
+
 ### Aha 1: my score went the wrong way
 
 I built the reading meter before the page, because I wanted the demo to stand on
@@ -69,8 +73,14 @@ checks numbers is worth more than any clever feature.
 
 There is no database and there are no accounts. The word list, the meter and the
 checklist run in the browser. The letter stays in the tab. The optional AI rewrite with
-Amazon Bedrock runs only when you press its button, it rewrites in memory, and the route
-logs no letter text.
+Amazon Bedrock is off in the live app.
+
+I built the first version before I installed the AWS Agent Toolkit. Later, an AI agent
+used its Amplify skill to check the repo. It found two gaps. My build settings were in
+the file for the older Amplify, so we added `amplify.jsonc` for Gen 3. The page also had
+no Content Security Policy. We added one, then ran a test script that tried to send text
+to another site. The browser blocked it. Before that, "the letter stays in your browser"
+was only my promise. The steps and results are in `docs/agent-toolkit.md` in the repo.
 
 ### A tip for the community
 
@@ -89,11 +99,9 @@ early. My first grey palette looked fine to me and failed the contrast check.
 
 ### What it costs to run
 
-<!-- Check both prices before you publish. -->
+<!-- Check your AWS bill before you publish. -->
 $0 so far. The app is one Next.js app on the AWS Amplify Hosting free tier, with no
-database and no paid services. If the AI rewrite is on, each rewrite costs a very small
-amount: about 1,000 tokens in and 800 tokens out at Nova Micro list prices is less than
-$0.001. One hundred demo rewrites cost less than 2 cents.
+database and no paid services. The AI rewrite is off, so it costs nothing.
 
 *Made for the AWS Amplify Your Ideas competition. This is not medical advice. The app
 explains the words. The care team decides the care.*
