@@ -14,7 +14,7 @@ Keep this file free of dashes used as punctuation.
 ## Discharge Companion: your hospital letter, in plain words
 
 **Category: #social-good** · [Live app](https://discharge-companion.amplify.app) ·
-[Code](https://github.com/SaurabBajgai/discharge-companion) · [Demo video](VIDEO_LINK)
+[Code](https://github.com/SaurabBajgai/discharge-companion) · [Demo video](https://youtu.be/D3kUQm15LLQ)
 
 ### The problem
 
