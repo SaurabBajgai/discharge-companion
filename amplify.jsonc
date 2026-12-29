@@ -1,0 +1,9 @@
+{
+  // Build settings for AWS Amplify Gen 3. No secrets and no variables in this file.
+  "name": "discharge-companion",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}

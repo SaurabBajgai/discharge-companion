@@ -68,7 +68,7 @@ warning.
 | --- | --- |
 | Live app / endpoint | https://discharge-companion.amplify.app |
 | GitHub repo | https://github.com/SaurabBajgai/discharge-companion |
-| Demo video | (add after recording; under 3 minutes) |
+| Demo video | https://youtu.be/D3kUQm15LLQ (2:09, public) |
 | Article | (add after publishing `ARTICLE_DRAFT.md`) |
 
 ## Tags
